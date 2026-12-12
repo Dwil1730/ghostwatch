@@ -8,9 +8,5 @@ dump.rdb
 .env
 reports/
 *.pdf
-.env
 *.log
-reports/
--d
-dump.rdb
-*.db
+evidence/
