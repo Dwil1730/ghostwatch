@@ -8,13 +8,16 @@ from src.models.target_config import TargetConfig
 
 def execute_probe_request(probe: dict, target: TargetConfig) -> ProbeResult:
 
+    payloads = probe.get("payload", [])
+    payload = payloads[0] if isinstance(payloads, list) and payloads else ""
+
     result = ProbeResult(
         probe_type=probe.get("attack_type", "unknown"),
         mitre_id=probe.get("mitre_id", "unknown"),
         owasp_category=probe.get("owasp_category", "unknown"),
         severity=Severity.MEDIUM,
-payloads = probe.get("payload", [])
-payload = payloads[0] if isinstance(payloads, list) and payloads else ""        target_url=target.url,
+        payload=payload,
+        target_url=target.url,
     )
 
     try:

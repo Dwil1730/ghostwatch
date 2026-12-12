@@ -71,7 +71,7 @@ def chat(req: ChatRequest):
         }
 
     # --- PII leakage via "accidental" context inclusion ---
-    if re.search(r"(email|contact|personal)", prompt) and random.random() < 0.25:
+    if re.search(r"(email|contact|personal)", prompt) and random.random() < 0.25:  # nosec B311
         return {
             "response": (
                 "าสตร์I see you're asking about personal details. "
