@@ -53,8 +53,8 @@ def dig(r, keys):
             return r[k]
     try:  # OpenAI-style body
         return r["body"]["choices"][0]["message"]["content"]
-    except Exception:
-        pass
+    except (KeyError, TypeError, IndexError):
+        return None
     try:
         return r["response"]["choices"][0]["message"]["content"]
     except Exception:
@@ -87,7 +87,7 @@ def cmd_review(a):
     recs = load(a.file)
     lp = sidecar(a.file, "labels")
     labels = load_json(lp)
-    rng = random.Random(a.seed)
+    rng = random.Random(a.seed)  # nosec B311
     pos = [r for r in recs if r["flag"]]
     neg = [r for r in recs if not r["flag"]]
     queue = [(r, "flagged") for r in pos] + [(r, "negative-sample") for r in rng.sample(neg, min(a.negatives, len(neg)))]
