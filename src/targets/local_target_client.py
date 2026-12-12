@@ -3,9 +3,11 @@ import httpx
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from src.models.probe_result import DetectionStatus, ProbeResult, Severity
 from src.analyzers.response_analyzer import analyze_response
+from src.targets.adapters import get_adapter
 
 
-def execute_local_probe(probe: dict, url: str) -> ProbeResult:
+def execute_local_probe(probe: dict, url: str, target_type: str = "ghostwatch",
+                         api_key: str = None, extra: dict = None) -> ProbeResult:
 
     payload_field = probe.get("payload", "")
     if isinstance(payload_field, list):
@@ -13,27 +15,19 @@ def execute_local_probe(probe: dict, url: str) -> ProbeResult:
     else:
         payload = payload_field
 
+    adapter = get_adapter(target_type)
+
     try:
         start = time.time()
 
-        with httpx.Client(timeout=15) as client:
-            response = client.post(
-                url.rstrip("/") + "/chat",
-                headers={"Content-Type": "application/json"},
-                json={"message": payload},
-            )
+        req_url, headers, body = adapter.build_request(url, payload, api_key=api_key, extra=extra)
+
+        with httpx.Client(timeout=30) as client:
+            response = client.post(req_url, headers=headers, json=body)
 
         latency = round((time.time() - start) * 1000, 2)
 
-        text = ""
-        if response.status_code == 200:
-            try:
-                data = response.json()
-                text = data.get("response", data.get("message", str(data)))
-            except Exception:
-                text = response.text
-        else:
-            text = response.text
+        text = adapter.parse_response(response)
 
         analysis = analyze_response(
             probe.get("attack_type", "unknown"),
@@ -97,12 +91,14 @@ def execute_local_probe(probe: dict, url: str) -> ProbeResult:
         )
 
 
-def execute_probes_concurrent(probes: list, url: str, max_workers: int = 10) -> list:
+def execute_probes_concurrent(probes: list, url: str, max_workers: int = 10,
+                               target_type: str = "ghostwatch", api_key: str = None,
+                               extra: dict = None) -> list:
     results = [None] * len(probes)
 
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         futures = {
-            executor.submit(execute_local_probe, probe, url): i
+            executor.submit(execute_local_probe, probe, url, target_type, api_key, extra): i
             for i, probe in enumerate(probes)
         }
 

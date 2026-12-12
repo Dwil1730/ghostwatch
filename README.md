@@ -1,5 +1,27 @@
 # GhostWatch
 
+[![Security Checks](https://github.com/Dwil1730/ghostwatch/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/Dwil1730/ghostwatch/actions/workflows/security.yml)
+[![CodeQL](https://github.com/Dwil1730/ghostwatch/actions/workflows/github/codeql/badge.svg?branch=main)](https://github.com/Dwil1730/ghostwatch/actions/workflows/github/codeql)
+
+Automated security probing, multi-trial evaluation, and CI/CD guardrail framework for testing LLM endpoints against prompt injection, system-prompt leakage, and agentic tool abuse.
+
+## Security Architecture & CI/CD Guardrails
+
+Every push and pull request to `main` is gated by automated security checks in GitHub Actions:
+- **Secret Scanning (`Gitleaks`):** Blocks hardcoded API keys, tokens, and credentials from entering git history.
+- **Static Analysis (`Bandit` & `CodeQL`):** Scans Python source code for insecure patterns and AST-level flaws, using explicit inline suppressions (`# nosec B311`) only where non-cryptographic sampling/mock data is intentional.
+- **Dependency & Supply Chain Auditing (`pip-audit`):** Enforces zero known CVEs across pinned runtime dependencies.
+- **Attack Surface Reduction:** Pruned a bloated 200+ package dependency tree down to 13 direct, pinned dependencies (`fastapi`, `anyio`, `starlette`, `pydantic`, `httpx`, `redis`, etc.) and remediated upstream CVEs.
+
+## Architecture & Capabilities
+- **Target Adapters (`src/targets/adapters.py`):** Normalizes probe requests and model responses across native endpoints and third-party LLM workspaces (e.g., AnythingLLM).
+- **Automated Probe Pipeline (`cli.py`, `run_agent.py`, `src/core/pipeline.py`):** Executes repeatable adversarial probes with automated risk scoring and executive PDF reporting.
+- **Statistical Evaluation (`scripts/repeat_test.py`, `scripts/review_evidence.py`):** Runs multi-trial consistency tests (`n` runs) with JSONL evidence logging and Wilson confidence-interval reporting.
+
+---
+
+# GhostWatch
+
 **AI Adversarial Security Testing Framework**
 
 Auto-discovers LLM endpoints · Runs 133 adversarial probes · Generates evidence-verified risk-scored reports

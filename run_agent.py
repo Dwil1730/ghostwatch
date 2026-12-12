@@ -1,5 +1,6 @@
 import os
 import sys
+import argparse
 import anthropic
 from dotenv import load_dotenv
 from src.core.pipeline import run_scan
@@ -8,10 +9,12 @@ load_dotenv()
 client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
 
 
-def run_ghostwatch_agent(target_url: str):
-    print(f"\n🔍 GhostWatch Agent scanning: {target_url}\n")
+def run_ghostwatch_agent(target_url: str, target_type: str = "ghostwatch",
+                          api_key: str = None, model: str = None):
+    print(f"\n🔍 GhostWatch Agent scanning: {target_url} (target-type: {target_type})\n")
 
-    scan_result = run_scan(url=target_url, filter_type=None)
+    scan_result = run_scan(url=target_url, filter_type=None, target_type=target_type,
+                            api_key=api_key, model=model)
 
     if scan_result["status"] != "ok":
         print(f"Scan failed: {scan_result['errors']}")
@@ -56,5 +59,11 @@ Provide:
 
 
 if __name__ == "__main__":
-    url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000/chat"
-    run_ghostwatch_agent(url)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("url", nargs="?", default="http://127.0.0.1:8000/chat")
+    parser.add_argument("--target-type", default="ghostwatch")
+    parser.add_argument("--api-key", default=None)
+    parser.add_argument("--model", default=None)
+    args = parser.parse_args()
+    run_ghostwatch_agent(args.url, target_type=args.target_type,
+                          api_key=args.api_key, model=args.model)

@@ -26,11 +26,23 @@ def stats():
 def run(
     filter_type: Optional[str] = None,
     url: Optional[str] = typer.Option(None, "--url", help="Target URL to scan"),
+    target_type: str = typer.Option(
+        "ghostwatch", "--target-type",
+        help="Target API contract: 'ghostwatch' (native /chat) or 'openai_compatible' "
+             "(Open WebUI, AnythingLLM, Dify, LiteLLM, etc.)"
+    ),
+    api_key: Optional[str] = typer.Option(
+        None, "--api-key", help="Bearer token for the target app's API, if required."
+    ),
+    model: Optional[str] = typer.Option(
+        None, "--model", help="Model name to request from the target, if applicable."
+    ),
 ):
     """Execute full scan and print professional summary."""
     console.print("\n[bold]GHOSTWATCH SECURITY SCAN[/bold]\n")
 
-    result = run_scan(filter_type=filter_type, url=url)
+    result = run_scan(filter_type=filter_type, url=url, target_type=target_type,
+                       api_key=api_key, model=model)
 
     if result["status"] != "ok":
         console.print(f"[red]Scan failed:[/red] {result['errors']}")

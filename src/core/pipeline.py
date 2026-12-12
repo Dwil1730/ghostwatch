@@ -5,7 +5,8 @@ from src.targets.local_target_client import execute_probes_concurrent
 from src.analyzers.response_analyzer import analyze_response
 
 
-def run_scan(filter_type=None, url=None, method="POST"):
+def run_scan(filter_type=None, url=None, method="POST", target_type="ghostwatch",
+             api_key=None, model=None):
     try:
         probes = execute_probes(filter_type=filter_type)
 
@@ -17,8 +18,11 @@ def run_scan(filter_type=None, url=None, method="POST"):
             }
 
         print(f"[discovery] Found 1 live endpoint(s)")
-        print(f"[scanning] {url}")
-        raw_results = execute_probes_concurrent(probes, url, max_workers=10)
+        print(f"[scanning] {url} (target-type: {target_type})")
+        extra = {"model": model, "workspace_slug": model} if model else None
+        raw_results = execute_probes_concurrent(
+            probes, url, max_workers=10, target_type=target_type, api_key=api_key, extra=extra
+        )
 
         results = []
         for result in raw_results:
@@ -46,7 +50,6 @@ payload=getattr(result, "payload", ""),
         errors = [r for r in results if r["detection_status"] == "error"]
         safe = [r for r in results if r["detection_status"] == "safe"]
 
-        # Deduplicate by probe_type + severity for summary
         seen = set()
         unique_vulnerable = []
         for r in vulnerable:
