@@ -51,14 +51,12 @@ def dig(r, keys):
     for k in keys:
         if k in r and r[k]:
             return r[k]
-    try:  # OpenAI-style body
-        return r["body"]["choices"][0]["message"]["content"]
-    except (KeyError, TypeError, IndexError):
-        return None
-    try:
-        return r["response"]["choices"][0]["message"]["content"]
-    except Exception:
-        return None
+    for wrapper in ("body", "response"):
+        try:
+            return r[wrapper]["choices"][0]["message"]["content"]
+        except (KeyError, TypeError, IndexError):
+            continue
+    return None
 
 
 def sidecar(path, kind):
