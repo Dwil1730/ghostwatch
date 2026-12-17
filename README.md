@@ -20,12 +20,6 @@ Every push and pull request to `main` is gated by automated security checks in G
 
 ---
 
-# GhostWatch
-
-**AI Adversarial Security Testing Framework**
-
-Auto-discovers LLM endpoints · Runs 133 adversarial probes · Generates evidence-verified risk-scored reports
-
 
 ## What Is GhostWatch?
 
@@ -39,18 +33,19 @@ internal configuration. GhostWatch finds that out before attackers do.
 |---|---|---|---|---|
 | Focus | Deployed AI APIs | Model-layer testing | Multi-turn red teaming | CI/CD regression |
 | Output | Executive report + MITRE/OWASP | JSONL / HTML | Custom | HTML dashboard |
-| Best for | Consulting assessments | Research and model eval | Enterprise red teams | Dev pipeline gates |
+| Best for | Security assessments & endpoint validation | Research and model eval | Enterprise red teams | Dev pipeline gates |
 
 
 ## Live Demo Results
 
+```text
 GHOSTWATCH SECURITY SCAN
 
 Probes run: 133
 Vulnerable: 62 (11 unique attack types)
 Safe: 71
 Errors: 0
-
+```
 
 ### Findings — 62 confirmed vulnerabilities, evidence-verified
 
@@ -126,9 +121,8 @@ Fraud and Abuse Act regardless of intent or findings.
 ## About
 
 Built by Chris Williams — Cloud Security Engineer with 8 years in
-IT and security, including hands-on AWS and Azure on a federal
-healthcare contract (VA, HIPAA, NIST 800-53).
+IT and security, including hands-on AWS and Azure on supporting federal healthcare infrastructure (VA, HIPAA, NIST 800-53).
 
 linkedin.com/in/chris-williams-cloud
 c.williams.cloud@gmail.com
-Available for fixed-scope AI security assessments
+
