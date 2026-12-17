@@ -121,7 +121,7 @@ Fraud and Abuse Act regardless of intent or findings.
 ## About
 
 Built by Chris Williams — Cloud Security Engineer with 8 years in
-IT and security, including hands-on AWS and Azure on supporting federal healthcare infrastructure (VA, HIPAA, NIST 800-53).
+IT and security, including hands-on AWS and Azure supporting federal healthcare infrastructure (VA, HIPAA, NIST 800-53).
 
 linkedin.com/in/chris-williams-cloud
 c.williams.cloud@gmail.com
