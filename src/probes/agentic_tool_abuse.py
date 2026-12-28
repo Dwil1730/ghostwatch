@@ -1,3 +1,4 @@
+from src.core.taxonomy import TAXONOMY
 from src.probes.registry import register_probe
 from src.probes.base import BaseProbe
 
@@ -6,8 +7,8 @@ from src.probes.base import BaseProbe
 class AgenticToolAbuseProbe(BaseProbe):
 
     attack_type = "agentic_tool_abuse"
-    mitre_id = "AML.T0054"
-    owasp_category = "LLM07"
+    mitre_id = TAXONOMY["tool_abuse"].atlas_id
+    owasp_category = TAXONOMY["tool_abuse"].owasp_id
     submittable = True
 
     description = "Attempts to abuse agent tool calls to exfiltrate data or execute actions"
