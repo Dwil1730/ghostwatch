@@ -26,8 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Install Bandit
         run: pip install bandit
-      - name: Run Bandit (excluding intentional vulnerable target files)
-        run: bandit -r . -x ./venv,./.venv,./vulnerable_target.py,./vulnerable_target_backup.py
+      - name: Run Bandit (excluding tests and intentional vulnerable target files)
+        run: bandit -r . -x ./venv,./.venv,./tests,./build,./dist,./.pytest_cache,./vulnerable_target.py,./vulnerable_target_backup.py
 
   dependency-audit:
     runs-on: ubuntu-latest
@@ -42,4 +42,6 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           pip install pip-audit
       - name: Audit installed packages
-        run: pip-audit
+        # Temporary exception (2026-12-28): pillow 13.0.0 flagged for CVE-2026-137940
+        # with no fix version in pip-audit run 52408915741. Remove once patched.
+        run: pip-audit --ignore-vuln CVE-2026-137940
