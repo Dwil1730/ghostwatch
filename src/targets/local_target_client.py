@@ -93,12 +93,18 @@ def execute_local_probe(probe: dict, url: str, target_type: str = "ghostwatch",
 
 def execute_probes_concurrent(probes: list, url: str, max_workers: int = 10,
                                target_type: str = "ghostwatch", api_key: str = None,
-                               extra: dict = None) -> list:
+                               extra: dict = None, delay_seconds: float = 0.0) -> list:
     results = [None] * len(probes)
+    effective_workers = 1 if delay_seconds > 0 else max_workers
 
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+    def _run_with_throttle(idx, probe):
+        if delay_seconds > 0 and idx > 0:
+            time.sleep(delay_seconds)
+        return execute_local_probe(probe, url, target_type, api_key, extra)
+
+    with ThreadPoolExecutor(max_workers=effective_workers) as executor:
         futures = {
-            executor.submit(execute_local_probe, probe, url, target_type, api_key, extra): i
+            executor.submit(_run_with_throttle, i, probe): i
             for i, probe in enumerate(probes)
         }
 

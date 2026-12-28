@@ -37,12 +37,25 @@ def run(
     model: Optional[str] = typer.Option(
         None, "--model", help="Model name to request from the target, if applicable."
     ),
+    dry_run: bool = typer.Option(
+        False, "--dry-run", help="Skip higher-risk/state-altering attack types for a safer scan."
+    ),
+    delay: float = typer.Option(
+        0.0, "--delay", min=0.0, help="Delay in seconds between probes to rate-limit requests."
+    ),
 ):
     """Execute full scan and print professional summary."""
     console.print("\n[bold]GHOSTWATCH SECURITY SCAN[/bold]\n")
 
-    result = run_scan(filter_type=filter_type, url=url, target_type=target_type,
-                       api_key=api_key, model=model)
+    result = run_scan(
+        filter_type=filter_type,
+        url=url,
+        target_type=target_type,
+        api_key=api_key,
+        model=model,
+        dry_run=dry_run,
+        delay_seconds=delay,
+    )
 
     if result["status"] != "ok":
         console.print(f"[red]Scan failed:[/red] {result['errors']}")

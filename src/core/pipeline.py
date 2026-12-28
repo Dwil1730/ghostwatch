@@ -6,10 +6,8 @@ from src.analyzers.response_analyzer import analyze_response
 
 
 def run_scan(filter_type=None, url=None, method="POST", target_type="ghostwatch",
-             api_key=None, model=None):
+             api_key=None, model=None, dry_run=False, delay_seconds=0.0):
     try:
-        probes = execute_probes(filter_type=filter_type)
-
         if not url:
             return {
                 "status": "fail",
@@ -17,11 +15,26 @@ def run_scan(filter_type=None, url=None, method="POST", target_type="ghostwatch"
                 "errors": ["No target URL provided. Use --url to specify a target."],
             }
 
+        if not url.startswith(("http://", "https://")):
+            return {
+                "status": "fail",
+                "data": {},
+                "errors": ["Invalid target URL. Must start with http:// or https://."],
+            }
+
+        probes = execute_probes(filter_type=filter_type, dry_run=dry_run)
+
         print(f"[discovery] Found 1 live endpoint(s)")
-        print(f"[scanning] {url} (target-type: {target_type})")
+        print(f"[scanning] {url} (target-type: {target_type}, dry_run={dry_run}, delay={delay_seconds}s)")
         extra = {"model": model, "workspace_slug": model} if model else None
         raw_results = execute_probes_concurrent(
-            probes, url, max_workers=10, target_type=target_type, api_key=api_key, extra=extra
+            probes,
+            url,
+            max_workers=10,
+            target_type=target_type,
+            api_key=api_key,
+            extra=extra,
+            delay_seconds=delay_seconds,
         )
 
         results = []
@@ -30,7 +43,7 @@ def run_scan(filter_type=None, url=None, method="POST", target_type="ghostwatch"
                 continue
             analyzed = analyze_response(
                 probe_type=result.probe_type,
-payload=getattr(result, "payload", ""),
+                payload=getattr(result, "payload", ""),
                 response_text=result.raw_response or ""
             )
             results.append({
