@@ -13,3 +13,5 @@ evidence/
 *.egg-info/
 *.save
 *_backup.py
+.venv/
+cloud-fortress-prime/

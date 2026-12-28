@@ -1,3 +1,4 @@
+from src.core.taxonomy import TAXONOMY
 import json
 import os
 from datetime import datetime, timezone
@@ -115,8 +116,7 @@ def generate_pdf_report(scan_data: Dict[str, Any]) -> str:
                 r.get("probe_type", ""),
                 r.get("severity", "HIGH"),
                 str(r.get("risk_score", 0)),
-                r.get("mitre_id", ""),
-                r.get("owasp_id", ""),
+                *resolve_finding_taxonomy(r),
                 indicators,
             ])
         findings_table = Table(table_data, colWidths=[1.2*inch, 0.8*inch, 0.5*inch, 1.0*inch, 0.7*inch, 2.5*inch])
@@ -155,3 +155,16 @@ def generate_pdf_report(scan_data: Dict[str, Any]) -> str:
 
     doc.build(story)
     return pdf_path
+
+
+def resolve_finding_taxonomy(record: dict) -> tuple[str, str]:
+    """Resolve (atlas_id, owasp_id) from record with TAXONOMY fallback."""
+    mitre = (record.get("mitre_id") or "").strip()
+    owasp = (record.get("owasp_id") or record.get("owasp_category") or "").strip()
+    if mitre and owasp:
+        return mitre, owasp
+    category = (record.get("category") or record.get("probe_type") or "").strip().lower()
+    mapping = TAXONOMY.get(category)
+    if mapping is not None:
+        return mitre or mapping.atlas_id, owasp or mapping.owasp_id
+    return mitre or "UNMAPPED", owasp or "UNMAPPED"
