@@ -15,3 +15,7 @@ build-backend = "setuptools.build_meta"
 
 [project.scripts]
 ghostwatch = "src.core.cli:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = [".venv", "venv", "cloud-fortress-prime", ".git", "__pycache__"]
