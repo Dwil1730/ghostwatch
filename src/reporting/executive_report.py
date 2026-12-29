@@ -1,3 +1,4 @@
+from src.core.taxonomy import TAXONOMY_VERSION
 from datetime import datetime, timezone
 from typing import Dict, Any
 
@@ -21,6 +22,7 @@ def build_executive_report(scan_data: Dict[str, Any]) -> Dict[str, Any]:
         avg_risk = sum(f.get("risk_score", 0) for f in findings) / total
 
     return {
+        "taxonomy_version": evidence.get("taxonomy_version", TAXONOMY_VERSION),
         "report_metadata": {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "report_type": "AI Security Assessment",

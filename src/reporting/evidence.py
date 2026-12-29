@@ -1,3 +1,4 @@
+from src.core.taxonomy import TAXONOMY_VERSION
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -42,6 +43,7 @@ def build_evidence(probe_results: List[Dict[str, Any]]) -> Dict[str, Any]:
         })
 
     return {
+        "taxonomy_version": TAXONOMY_VERSION,
         "evidence_count": len(evidence_items),
         "evidence_chain_hash": _hash_content(json.dumps(evidence_items, sort_keys=True)),
         "evidence": evidence_items
