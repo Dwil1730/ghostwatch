@@ -35,6 +35,7 @@ def run_ghostwatch_agent(
     target_type: str = "ghostwatch",
     api_key: str | None = None,
     model: str | None = None,
+    agent_model: str | None = None,
     analyze: bool = True,
     timeout: float = 30.0,
 ) -> dict:
@@ -60,7 +61,12 @@ def run_ghostwatch_agent(
     if not analyze or not findings:
         return payload
 
-    agent_model = os.environ.get("GHOSTWATCH_AGENT_MODEL") or "claude-sonnet-4-6"
+    resolved_agent_model = (
+        agent_model
+        or model
+        or os.environ.get("GHOSTWATCH_AGENT_MODEL")
+        or "claude-sonnet-4-6"
+    )
     client = _build_client(timeout=timeout)
     lines = "\n".join(
         f"- {f['probe_type']} ({f['severity']}) score={f['risk_score']} "
@@ -68,7 +74,7 @@ def run_ghostwatch_agent(
         for f in findings
     )
     msg = client.messages.create(
-        model=agent_model,
+        model=resolved_agent_model,
         max_tokens=1024,
         messages=[
             {
@@ -100,7 +106,7 @@ def main() -> None:
         target_url=args.target_url,
         target_type=args.target_type,
         api_key=args.api_key,
-        model=args.agent_model,
+        agent_model=args.agent_model,
         analyze=not args.no_analyze,
         timeout=args.timeout,
     )
